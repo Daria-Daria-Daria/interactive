@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр · Контраргументы на возражения ФССП</title>
+  <style>
+    :root {
+      --navy: #1f3864;
+      --blue: #2e5496;
+      --ink: #1a1a1a;
+      --muted: #6b7280;
+      --bg: #f4f6fa;
+      --good: #1f7a44;
+      --goodbg: #e4efe0;
+      --bad: #a23b3b;
+      --badbg: #fbe3e3;
+      --line: #d9dee8;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .tag {
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 24px;
+      color: var(--navy);
+      margin: 6px 0 4px;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 18px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .step {
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .scenario {
+      background: #f8faff;
+      border-left: 4px solid var(--blue);
+      padding: 12px 16px;
+      margin: 10px 0 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 15px;
+    }
+    .scenario strong {
+      color: var(--navy);
+    }
+    .opt {
+      display: block;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      cursor: pointer;
+      background: #fff;
+      transition: .12s;
+      font-size: 15px;
+    }
+    .opt:hover {
+      border-color: var(--blue);
+    }
+    .opt input {
+      margin-right: 10px;
+      transform: scale(1.1);
+    }
+    .opt.sel {
+      border-color: var(--blue);
+      background: #eef2f8;
+    }
+    .opt.ok {
+      border-color: var(--good);
+      background: var(--goodbg);
+    }
+    .opt.no {
+      border-color: var(--bad);
+      background: var(--badbg);
+    }
+    button {
+      background: var(--navy);
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button.ghost {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--navy);
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+    .fb {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      display: none;
+    }
+    .fb.show {
+      display: block;
+    }
+    .fb.ok {
+      background: var(--goodbg);
+      border: 1px solid var(--good);
+    }
+    .fb.no {
+      background: var(--badbg);
+      border: 1px solid var(--bad);
+    }
+    .fb b {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    .fb ul {
+      margin: 6px 0 0 18px;
+    }
+    .fb .norm {
+      color: var(--navy);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .progress .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--line);
+      transition: .2s;
+    }
+    .progress .dot.done {
+      background: var(--good);
+    }
+    .progress .dot.wrong {
+      background: var(--bad);
+    }
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Урок 3 · Тренажёр</div>
+  <h1>Контраргументы на возражения ФССП</h1>
+  <p class="sub">Отработайте защиту против трёх главных аргументов, которые используют приставы в суде.</p>
+
+  <div class="card">
+    <div class="progress" id="progress"></div>
+    <div id="stage"></div>
+  </div>
+</div>
+
+<script>
+  // Данные тренажёра
+  const blocks = [{
+    id: 'passive',
+    title: 'Аргумент №1: пассивность взыскателя',
+    scenario: 'ФССП заявляет: «Взыскатель сам не проявлял должной активности — не обжаловал бездействие, не подавал ходатайств, не контролировал процесс. Поэтому убытки не могут быть взысканы с казны».',
+    question: 'Какой контраргумент наиболее сильный?',
+    options: [
+      { text: 'Сослаться на ст. 1083 ГК — неосторожность потерпевшего не дает полного отказа, только уменьшение, и представить доказательства своих активных действий (запросы, ходатайства).', correct: true },
+      { text: 'Признать, что взыскатель действительно обязан проявлять максимум осмотрительности, иначе иск необоснован.', correct: false },
+      { text: 'Заявить, что активность взыскателя законом не предусмотрена, поэтому все претензии несостоятельны.', correct: false }
+    ],
+    explanation: 'Верно. Суды часто снижают размер убытков, но не отказывают полностью, если взыскатель был неосторожен. Важно показать, что вы действовали добросовестно (ходатайства, жалобы). Статья 1083 ГК не допускает отказа только из-за неосмотрительности — лишь уменьшение при отсутствии умысла.',
+    norm: 'Ст. 1083 ГК, ст. 404 ГК (по аналогии)'
+  }, {
+    id: 'bankrupt',
+    title: 'Аргумент №2: не начато банкротство',
+    scenario: 'ФССП возражает: «Вы не обратились в суд с заявлением о банкротстве должника, значит, возможность взыскания не утрачена. Убытки преждевременны».',
+    question: 'Как правильно парировать?',
+    options: [
+      { text: 'Доказывать, что банкротство бесполезно (должник исключён из ЕГРЮЛ, имущества нет), а бремя доказывания наличия активов лежит на приставе (п. 85 Постановления № 50).', correct: true },
+      { text: 'Согласиться и инициировать банкротство, только потом подавать иск к ФССП.', correct: false },
+      { text: 'Заявить, что банкротство — это право, а не обязанность, поэтому отсутствие его не влияет на иск.', correct: false }
+    ],
+    explanation: 'Правильно. ВС РФ прямо указал, что взыскатель не обязан доказывать отсутствие иного имущества — это задача пристава. Более того, затягивание исполнения само по себе является вредом, а ждать окончания банкротства не нужно — можно пропустить срок исковой давности.',
+    norm: 'П. 85 Постановления Пленума ВС РФ № 50, Определение ВС РФ от 05.02.2019 № 5-КГ18-294'
+  }, {
+    id: 'hide',
+    title: 'Аргумент №3: должник скрыл имущество',
+    scenario: 'ФССП отвечает: «Пристав сделал все, что мог, но должник намеренно скрыл активы. Ответственность государства не может наступать за действия самого должника».',
+    question: 'Какой контраргумент подорвет эту позицию?',
+    options: [
+      { text: 'Настаивать на солидарной ответственности пристава и должника (ст. 1080 ГК), если пристав создал условия для вывода активов (не наложил арест вовремя, не внес запись).', correct: true },
+      { text: 'Согласиться, что пристав не отвечает за действия должника, и перенаправить иск к должнику.', correct: false },
+      { text: 'Требовать от пристава доказательств того, что он действительно «сделал все» — это его бремя.', correct: false }
+    ],
+    explanation: 'Именно так. Если пристав бездействовал и тем самым позволил должнику распорядиться имуществом, он становится соучастником вреда. Ст. 1080 ГК позволяет взыскивать убытки солидарно с причинителем вреда и государством, если их действия совместно привели к утрате.',
+    norm: 'Ст. 1080 ГК, п. 85 Постановления № 50 (в части недопустимости возложения на взыскателя бремени доказывания отсутствия активов)'
+  }];
+
+  let current = 0;
+  const progressEl = document.getElementById('progress');
+  const stageEl = document.getElementById('stage');
+
+  function renderProgress() {
+    progressEl.innerHTML = blocks.map((b, i) => {
+      let cls = 'dot';
+      if (i < current) cls += ' done';
+      return `<span class="${cls}"></span>`;
+    }).join('');
+  }
+
+  function renderBlock(index) {
+    const block = blocks[index];
+    if (!block) {
+      // финиш
+      stageEl.innerHTML = `
+        <div style="text-align:center;padding:20px;">
+          <h3 style="color:var(--good);">🎉 Отлично! Вы прошли все кейсы.</h3>
+          <p>Теперь вы знаете, как парировать главные возражения ФССП в суде.</p>
+          <button onclick="location.reload()" class="ghost">Пройти заново</button>
+        </div>
+      `;
+      renderProgress();
+      return;
+    }
+
+    let html = `
+      <div class="step">Кейс ${index+1} из ${blocks.length}</div>
+      <h3 style="margin:4px 0 8px;">${block.title}</h3>
+      <div class="scenario"><strong>Возражение ФССП:</strong> ${block.scenario}</div>
+      <p style="font-weight:600;margin:8px 0 4px;">${block.question}</p>
+    `;
+
+    block.options.forEach((opt, i) => {
+      html += `
+        <label class="opt" data-idx="${i}">
+          <input type="radio" name="q${index}" value="${i}"> ${opt.text}
+        </label>
+      `;
+    });
+
+    html += `<button id="checkBtn" disabled>Проверить</button>`;
+    html += `<div id="feedback" class="fb"></div>`;
+    stageEl.innerHTML = html;
+
+    // обработка выбора
+    const radios = stageEl.querySelectorAll('input[type="radio"]');
+    const checkBtn = document.getElementById('checkBtn');
+    let selected = null;
+
+    radios.forEach(r => {
+      r.addEventListener('change', function() {
+        selected = parseInt(this.value);
+        checkBtn.disabled = false;
+        // снимаем подсветку
+        stageEl.querySelectorAll('.opt').forEach(l => l.classList.remove('sel'));
+        this.closest('.opt').classList.add('sel');
+      });
+    });
+
+    checkBtn.addEventListener('click', function() {
+      if (selected === null) return;
+      const correct = block.options[selected].correct;
+      const fb = document.getElementById('feedback');
+      fb.classList.add('show');
+      fb.className = 'fb show ' + (correct ? 'ok' : 'no');
+
+      // подсветка всех вариантов
+      stageEl.querySelectorAll('.opt').forEach((l, i) => {
+        l.classList.remove('sel');
+        if (block.options[i].correct) l.classList.add('ok');
+        else if (i === selected && !correct) l.classList.add('no');
+      });
+
+      if (correct) {
+        fb.innerHTML = `<b>✅ Верно!</b> ${block.explanation}<div class="norm">Норма: ${block.norm}</div>`;
+        // отметить прогресс
+        progressEl.querySelectorAll('.dot')[index].classList.add('done');
+        // переключить кнопку на "Далее"
+        checkBtn.textContent = 'Следующий кейс →';
+        checkBtn.onclick = () => {
+          current++;
+          renderBlock(current);
+        };
+      } else {
+        fb.innerHTML = `<b>❌ Не совсем.</b> ${block.options[selected].text} — это слабый аргумент. Правильный ответ: <strong>${block.options.find(o => o.correct).text}</strong><br><br>${block.explanation}<div class="norm">Норма: ${block.norm}</div>`;
+        // подсветим правильный
+        // кнопка остаётся, но можно попробовать ещё раз
+        checkBtn.textContent = 'Попробовать ещё раз';
+        checkBtn.onclick = () => {
+          // сбросить выбор
+          radios.forEach(r => r.checked = false);
+          stageEl.querySelectorAll('.opt').forEach(l => l.classList.remove('sel', 'ok', 'no'));
+          fb.classList.remove('show');
+          selected = null;
+          checkBtn.disabled = true;
+          checkBtn.textContent = 'Проверить';
+          checkBtn.onclick = null; // восстановим
+          // перепривяжем событие
+          // проще перерендерить блок
+          renderBlock(index);
+        };
+      }
+    });
+    renderProgress();
+  }
+
+  // инициализация
+  renderBlock(0);
+</script>
+</body>
+</html>
