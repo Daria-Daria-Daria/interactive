@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер · Конструктор ходатайства</title>
+<style>
+  :root{--navy:#1f3864;--blue:#2e5496;--ink:#1a1a1a;--muted:#6b7280;--bg:#f4f6fa;
+        --good:#1f7a44;--goodbg:#e4efe0;--bad:#a23b3b;--badbg:#fbe3e3;--line:#d9dee8;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.5;padding:24px}
+  .wrap{max-width:860px;margin:0 auto}
+  .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:24px;color:var(--navy);margin:6px 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .slot{margin:14px 0}
+  .slot .q{font-weight:600;margin-bottom:8px}
+  label.opt{display:block;border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin:7px 0;
+            cursor:pointer;transition:.12s;font-size:15px;background:#fff}
+  label.opt:hover{border-color:var(--blue)}
+  label.opt input{margin-right:9px}
+  .opt.sel{border-color:var(--blue);background:#eef2f8}
+  .opt.ok{border-color:var(--good);background:var(--goodbg)}
+  .opt.no{border-color:var(--bad);background:var(--badbg)}
+  .panel{position:sticky;top:14px}
+  .grid{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .mode{font-weight:700;padding:8px 12px;border-radius:8px;text-align:center;margin-bottom:12px}
+  .mode.m641{background:var(--goodbg);color:var(--good)}
+  .mode.m59{background:var(--badbg);color:var(--bad)}
+  .req{font-size:14px;display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--muted)}
+  .req .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);flex:0 0 auto}
+  .req.has{color:var(--ink)} .req.has .dot{background:var(--good);border-color:var(--good)}
+  button{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:12px 20px;font-size:15px;
+         font-weight:600;cursor:pointer;margin-top:6px}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  button:disabled{opacity:.5;cursor:default}
+  .fb{margin-top:14px;padding:14px 16px;border-radius:10px;display:none}
+  .fb.show{display:block}
+  .fb.win{background:var(--goodbg);border:1px solid var(--good)}
+  .fb.lose{background:var(--badbg);border:1px solid var(--bad)}
+  .fb h3{margin:0 0 6px;font-size:16px}
+  .fb ul{margin:6px 0 0 18px;padding:0}
+  .draft{font-style:italic;color:#374151}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Часть 1 · Тренажер</div>
+  <h1>Конструктор ходатайства</h1>
+  <p class="sub">Соберите ходатайство так, чтобы пристав рассмотрел его по статье 64.1 Закона об исполнительном производстве.</p>
+
+  <div class="grid">
+    <div>
+      <div class="card" id="slots"></div>
+      <button id="check">Проверить ходатайство</button>
+      <button id="reset" class="ghost" style="display:none">Пройти заново</button>
+      <div class="fb" id="fb"></div>
+    </div>
+    <div class="panel">
+      <div class="card">
+        <div class="mode m59" id="mode">Режим: Закон № 59-ФЗ</div>
+        <div style="font-weight:600;margin-bottom:8px;font-size:14px">Блоки ходатайства</div>
+        <div class="req" data-r="act"><span class="dot"></span>Конкретное полномочие пристава</div>
+        <div class="req" data-r="addr"><span class="dot"></span>Точный адрес имущества</div>
+        <div class="req" data-r="proof"><span class="dot"></span>Доказательства связи с должником</div>
+        <div class="req" data-r="urg"><span class="dot"></span>Обоснование срочности (риск вывода)</div>
+        <div class="req" data-r="docs"><span class="dot"></span>Просьба о выдаче постановления/копий</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SLOTS=[
+ {q:"1. Чего именно вы просите от пристава?",
+  opts:[
+   {t:"Прошу принять меры по взысканию задолженности.",good:false,req:[]},
+   {t:"Прошу наложить арест на автопогрузчик должника, составить акт о наложении ареста (описи), привлечь оценщика и вынести соответствующее постановление.",good:true,req:["act"]},
+  ]},
+ {q:"2. Как обозначить место нахождения имущества?",
+  opts:[
+   {t:"Имущество находится где-то у должника.",good:false,req:[]},
+   {t:"Имущество находится по адресу: г. Н., ул. Заводская, д. 12 (производственный склад должника).",good:true,req:["addr"]},
+  ]},
+ {q:"3. Чем подтверждается связь имущества с должником?",
+  opts:[
+   {t:"Полагаю, что имущество принадлежит должнику.",good:false,req:[]},
+   {t:"Прилагаю скриншот объявления о продаже автопогрузчика, размещенного должником, и сведения из открытых источников.",good:true,req:["proof"]},
+  ]},
+ {q:"4. Почему меры нужны срочно?",
+  opts:[
+   {t:"Прошу действовать как можно скорее.",good:false,req:[]},
+   {t:"Имеется актуальное объявление о продаже — существует риск отчуждения имущества; арест необходим в том числе в пределах срока на добровольное исполнение (ст. 80).",good:true,req:["urg"]},
+  ]},
+ {q:"5. Что просить по результату рассмотрения?",
+  opts:[
+   {t:"Прошу сообщить, что сделано по производству.",good:false,req:[]},
+   {t:"Прошу направить копию вынесенного постановления и сведения о совершенных действиях, ознакомить с материалами производства.",good:true,req:["docs"]},
+  ]},
+];
+const sel={}; const slotsEl=document.getElementById('slots');
+SLOTS.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='slot';
+  d.innerHTML='<div class="q">'+s.q+'</div>';
+  s.opts.forEach((o,j)=>{
+    const l=document.createElement('label');l.className='opt';l.dataset.s=i;l.dataset.o=j;
+    l.innerHTML='<input type="radio" name="s'+i+'"> '+o.t;
+    l.querySelector('input').onchange=()=>pick(i,j,l);
+    d.appendChild(l);
+  });
+  slotsEl.appendChild(d);
+});
+function pick(i,j,l){
+  sel[i]=j;
+  l.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+  l.classList.add('sel');
+  recalc();
+}
+function recalc(){
+  const have=new Set();let allGood=true;
+  SLOTS.forEach((s,i)=>{const j=sel[i];if(j==null){allGood=false;return;}
+    const o=s.opts[j];if(!o.good)allGood=false;o.req.forEach(r=>have.add(r));});
+  document.querySelectorAll('.req').forEach(r=>{
+    r.classList.toggle('has',have.has(r.dataset.r));});
+  const m=document.getElementById('mode');
+  const done=Object.keys(sel).length===SLOTS.length;
+  if(done&&allGood){m.className='mode m641';m.textContent='Режим: ст. 64.1 (10 дней + постановление)';}
+  else{m.className='mode m59';m.textContent='Режим: Закон № 59-ФЗ';}
+}
+document.getElementById('check').onclick=()=>{
+  if(Object.keys(sel).length<SLOTS.length){alert('Выберите формулировку в каждой строке.');return;}
+  let allGood=true;
+  SLOTS.forEach((s,i)=>{
+    s.opts.forEach((o,j)=>{
+      const l=slotsEl.querySelector('.opt[data-s="'+i+'"][data-o="'+j+'"]');
+      l.classList.remove('sel','ok','no');
+      if(j===sel[i])l.classList.add(o.good?'ok':'no');
+    });
+    if(!s.opts[sel[i]].good)allGood=false;
+  });
+  const fb=document.getElementById('fb');fb.classList.add('show');
+  if(allGood){fb.className='fb show win';
+    fb.innerHTML='<h3>Готово — это полноценное ходатайство.</h3>'+
+    '<p>Каждая строка указывает на конкретное полномочие пристава, а значит документ нельзя рассмотреть как абстрактное обращение по Закону № 59-ФЗ.</p>';}
+  else{fb.className='fb show lose';
+    let bad=[];SLOTS.forEach((s,i)=>{if(!s.opts[sel[i]].good)bad.push('строка '+(i+1));});
+    fb.innerHTML='<h3>Пока это обращение, а не ходатайство</h3>'+
+    '<p>Расплывчатые формулировки ('+bad.join(', ')+') позволяют приставу рассмотреть документ по Закону № 59-ФЗ — другие сроки, никакого постановления. Замените их на указание конкретного полномочия пристава (арест по адресу, привлечение оценщика, вынесение постановления и т.п.).</p>';}
+  document.getElementById('reset').style.display='inline-block';
+};
+document.getElementById('reset').onclick=()=>location.reload();
+</script>
+</body>
+</html>
