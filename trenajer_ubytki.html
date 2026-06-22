@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажер · Убытки за утрату имущества</title>
+<style>
+  :root{--navy:#1f3864;--blue:#2e5496;--ink:#1a1a1a;--muted:#6b7280;--bg:#f4f6fa;
+        --good:#1f7a44;--goodbg:#e4efe0;--bad:#a23b3b;--badbg:#fbe3e3;--line:#d9dee8;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);
+       background:var(--bg);line-height:1.5;padding:24px}
+  .wrap{max-width:760px;margin:0 auto}
+  .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);font-weight:700}
+  h1{font-size:24px;color:var(--navy);margin:6px 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  .step{font-size:13px;color:var(--blue);font-weight:700;margin-bottom:6px}
+  .scen{display:flex;gap:12px;flex-wrap:wrap}
+  .scen .opt{flex:1;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;background:#fff;transition:.12s}
+  .scen .opt:hover{border-color:var(--blue)} .scen .opt b{color:var(--navy)}
+  .chk{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:9px;
+       padding:11px 13px;margin:7px 0;cursor:pointer;background:#fff}
+  .chk:hover{border-color:var(--blue)} .chk.sel{border-color:var(--blue);background:#eef2f8}
+  .chk input{margin-top:3px}
+  .chk.ok{border-color:var(--good);background:var(--goodbg)} .chk.no{border-color:var(--bad);background:var(--badbg)}
+  button{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}
+  button.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .row{display:flex;gap:10px;margin:6px 0 4px}
+  .pick{flex:1;border:1px solid var(--line);border-radius:9px;padding:12px;text-align:center;cursor:pointer;font-weight:600;background:#fff}
+  .pick:hover{border-color:var(--blue)} .pick.sel{border-color:var(--blue);background:#eef2f8}
+  .fb{margin-top:12px;padding:14px 16px;border-radius:10px;font-size:15px}
+  .fb.ok{background:var(--goodbg);border:1px solid var(--good)}
+  .fb.no{background:var(--badbg);border:1px solid var(--bad)}
+  .fb ul{margin:6px 0 0 18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Часть 3 · Тренажер</div>
+  <h1>Что и кому доказывать</h1>
+  <p class="sub">Выберите сценарий утраты, соберите минимально необходимый предмет доказывания и назовите надлежащего ответчика.</p>
+  <div id="stage"></div>
+</div>
+
+<script>
+const ELEMENTS=[
+ {id:"fact",t:"Факт утраты имущества"},
+ {id:"wrong",t:"Противоправность действий (бездействия) пристава"},
+ {id:"cause",t:"Причинно-следственная связь с конкретными действиями пристава"},
+ {id:"fault",t:"Вина причинителя вреда"},
+ {id:"size",t:"Размер убытков"},
+ {id:"noother",t:"Отсутствие у должника иного имущества"},
+];
+const SCEN={
+ zalog:{title:"Залоговый автомобиль",
+   desc:"Арестованный и изъятый приставом автомобиль был предметом залога, на него обращено взыскание. Пока шло производство, автомобиль сгорел; причины возгорания достоверно не установлены.",
+   need:["fact"], defendant:"fssp",
+   note:"Для утраты арестованного предмета залога достаточно доказать только факт утраты (п. 4 Обзора ВС РФ № 1 от 04.03.2015). Иное имущество должника не учитывается, причины утраты выяснять не требуется, размер — по оценке в производстве."},
+ nezalog:{title:"Незалоговое оборудование у хранителя",
+   desc:"Арестованное незалоговое оборудование пристав передал на хранение специализированной организации. Через полгода имущество не обнаружено. У должника иного имущества нет.",
+   need:["fact","noother"], defendant:"fssp",
+   note:"Для незалогового имущества возмещение взыскателю поставлено под условие отсутствия у должника иного имущества (п. 83 ППВС № 50). Но вину и причинную связь с конкретными действиями пристава доказывать не нужно, даже если утрата произошла по вине хранителя (ВАС № 13466/08, № 17450/12); иск — к ФССП, регресс к хранителю — забота казны."},
+};
+let cur=null,picks=new Set(),defPick=null;
+const stage=document.getElementById('stage');
+
+function chooseScreen(){
+ stage.innerHTML='<div class="card"><div class="step">Шаг 1 из 3</div>'+
+  '<p style="font-weight:600;margin-top:0">Выберите сценарий:</p>'+
+  '<div class="scen">'+
+   '<div class="opt" data-k="zalog"><b>Залоговый автомобиль</b><br><span style="color:#6b7280">сгорел во время хранения</span></div>'+
+   '<div class="opt" data-k="nezalog"><b>Незалоговое оборудование</b><br><span style="color:#6b7280">утрачено хранителем</span></div>'+
+  '</div></div>';
+ stage.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{cur=o.dataset.k;picks=new Set();defPick=null;proofScreen();});
+}
+function proofScreen(){
+ const s=SCEN[cur];
+ stage.innerHTML='<div class="card"><div class="step">Шаг 2 из 3 · '+s.title+'</div>'+
+  '<p>'+s.desc+'</p>'+
+  '<p style="font-weight:600">Отметьте, что действительно необходимо доказать (минимально):</p>'+
+  ELEMENTS.map(e=>'<label class="chk" data-id="'+e.id+'"><input type="checkbox"> '+e.t+'</label>').join('')+
+  '<button id="next">Проверить предмет доказывания</button></div>';
+ stage.querySelectorAll('.chk').forEach(c=>{
+   const cb=c.querySelector('input');
+   c.onclick=(ev)=>{if(ev.target!==cb)cb.checked=!cb.checked;
+     c.classList.toggle('sel',cb.checked);
+     cb.checked?picks.add(c.dataset.id):picks.delete(c.dataset.id);};
+ });
+ document.getElementById('next').onclick=proofCheck;
+}
+function proofCheck(){
+ const s=SCEN[cur];const need=new Set(s.need);
+ stage.querySelectorAll('.chk').forEach(c=>{
+   const id=c.dataset.id,picked=picks.has(id),req=need.has(id);
+   c.classList.remove('sel','ok','no');
+   if(req&&picked)c.classList.add('ok');
+   else if(req&&!picked)c.classList.add('no');
+   else if(!req&&picked)c.classList.add('no');
+ });
+ const exact=picks.size===need.size&&[...need].every(x=>picks.has(x));
+ const fb=document.createElement('div');fb.className='fb '+(exact?'ok':'no');
+ fb.innerHTML='<b>'+(exact?'Точно.':'Не совсем.')+'</b> '+s.note+
+   ' <br><br>Лишнее здесь: '+
+   ELEMENTS.filter(e=>!need.has(e.id)).map(e=>e.t.toLowerCase()).join('; ')+'.';
+ stage.querySelector('.card').appendChild(fb);
+ const b=document.getElementById('next');b.textContent='К выбору ответчика';b.onclick=defendantScreen;
+}
+function defendantScreen(){
+ const s=SCEN[cur];
+ stage.innerHTML='<div class="card"><div class="step">Шаг 3 из 3 · '+s.title+'</div>'+
+  '<p style="font-weight:600">К кому предъявить иск о взыскании убытков?</p>'+
+  '<div class="row">'+
+   '<div class="pick" data-d="hranitel">К хранителю</div>'+
+   '<div class="pick" data-d="dolzhnik">К должнику</div>'+
+   '<div class="pick" data-d="fssp">К РФ в лице ФССП</div>'+
+  '</div><button id="fin">Завершить кейс</button>'+
+  '<div id="dfb"></div></div>';
+ stage.querySelectorAll('.pick').forEach(p=>p.onclick=()=>{
+   stage.querySelectorAll('.pick').forEach(x=>x.classList.remove('sel'));
+   p.classList.add('sel');defPick=p.dataset.d;});
+ document.getElementById('fin').onclick=()=>{
+   if(!defPick){alert('Выберите ответчика.');return;}
+   const ok=defPick===s.defendant;
+   const dfb=document.getElementById('dfb');
+   dfb.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><b>'+(ok?'Верно.':'Нет.')+'</b> '+
+    'Надлежащий ответчик — Российская Федерация в лице ФССП. Передача имущества хранителю не освобождает казну от ответственности (п. 7 Информационного письма ВАС РФ № 145); хранителя ФССП привлекает уже в регрессном порядке.</div>'+
+    '<button class="ghost" onclick="location.reload()">Другой сценарий</button>';
+   document.getElementById('fin').style.display='none';
+ };
+}
+chooseScreen();
+</script>
+</body>
+</html>
