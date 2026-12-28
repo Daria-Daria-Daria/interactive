@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тест: как доказать фальсификацию</title>
+<style>
+  :root{
+    --bg1:#FFFBF3; --bg2:#FFF1D8; --bg3:#FFE6BE;
+    --card:#FFFFFF; --ink:#4A3B22; --ink-soft:#93795A;
+    --orange:#F08A24; --orange-deep:#D9700B;
+    --green:#3E8E41; --red:#C0392B;
+    --shadow:0 6px 18px rgba(217,151,11,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px 16px 64px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -10%, #FFFFFF 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(700px 400px at 95% 0%, #FFE7B8 0%, rgba(255,231,184,0) 65%),
+      linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-attachment:fixed; min-height:100vh;
+  }
+  .wrap{max-width:760px;margin:0 auto}
+
+  .head{margin-bottom:18px}
+  .badge{
+    display:inline-block; padding:4px 12px; border-radius:999px;
+    background:var(--orange); color:#fff; font-size:12px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase;
+    box-shadow:0 3px 10px rgba(240,138,36,.35);
+  }
+  h1{font-size:clamp(22px,3.2vw,30px); margin:10px 0 6px; color:#7A4E05; line-height:1.15}
+  .sub{margin:0; color:var(--ink-soft); font-size:15px; line-height:1.5}
+
+  .progress-row{display:flex; align-items:center; gap:12px; margin:18px 0 16px}
+  .progress{flex:1; height:12px; border-radius:999px; background:#FFE3B8; overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(180,120,20,.18)}
+  .progress > i{display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,#FFC24D,var(--orange));
+    border-radius:999px; transition:width .35s ease}
+  .progress-text{font-size:13px; font-weight:700; color:#8A5A00; white-space:nowrap}
+
+  .stage{
+    background:var(--card);
+    border:1.5px solid #FFE0AE;
+    border-radius:var(--radius);
+    padding:22px 24px;
+    box-shadow:var(--shadow);
+    min-height:130px;
+    display:flex; flex-direction:column; justify-content:center; gap:10px;
+  }
+  .stage-label{
+    font-size:11px; font-weight:700; color:var(--orange-deep);
+    letter-spacing:.08em; text-transform:uppercase;
+  }
+  .stage-text{font-size:17px; line-height:1.5; color:var(--ink)}
+
+  .question-line{
+    margin:18px 0 10px; font-size:13px; font-weight:700;
+    color:#8A5A00; letter-spacing:.04em; text-transform:uppercase;
+  }
+  .answers{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  @media (max-width:560px){ .answers{grid-template-columns:1fr} }
+
+  .answer-btn{
+    appearance:none;
+    border:1.5px solid #F0C778;
+    background:#fff;
+    border-radius:12px;
+    padding:16px 18px;
+    font-size:15px; font-weight:700;
+    color:#6B4B12;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    transition:transform .15s, box-shadow .15s, border-color .15s, background .15s;
+  }
+  .answer-btn:hover:not(:disabled){
+    transform:translateY(-2px);
+    border-color:var(--orange);
+    box-shadow:0 10px 22px rgba(240,138,36,.22);
+  }
+  .answer-btn:disabled{cursor:default; opacity:.75}
+  .answer-btn.correct{
+    background:#F2FAF2 !important;
+    border-color:var(--green) !important;
+    color:#2C5E2E !important;
+    opacity:1 !important;
+  }
+  .answer-btn.wrong{
+    background:#FDF2F0 !important;
+    border-color:var(--red) !important;
+    color:#8A2B20 !important;
+    opacity:1 !important;
+  }
+
+  .feedback{
+    margin-top:16px; padding:14px 16px; border-radius:12px;
+    font-size:14.5px; line-height:1.5;
+    background:#FFF7E6; border-left:5px solid var(--orange);
+    color:#6B4B12;
+    display:none;
+  }
+  .feedback.show{display:block}
+  .feedback.ok{background:#F2FAF2; border-left-color:var(--green); color:#2C5E2E}
+  .feedback.err{background:#FDF2F0; border-left-color:var(--red); color:#8A2B20}
+  .feedback b{display:block; margin-bottom:4px; font-size:14px}
+
+  .next-wrap{margin-top:14px; display:flex; justify-content:flex-end}
+  .next-wrap[hidden]{display:none}
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    padding:12px 22px; border-radius:999px;
+    font-size:15px; font-weight:700;
+    background:linear-gradient(180deg,#FFB84D,var(--orange));
+    color:#fff;
+    box-shadow:0 6px 16px rgba(240,138,36,.35);
+    transition:transform .15s, box-shadow .15s;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px rgba(240,138,36,.42)}
+  .btn:active{transform:translateY(0)}
+
+  .result{
+    margin-top:16px; padding:22px; border-radius:var(--radius);
+    background:#FFF9EC; border:2px solid #FFD58A;
+    box-shadow:var(--shadow); text-align:center;
+  }
+  .result h3{margin:0 0 8px; font-size:20px; color:#7A4E05}
+  .result p{margin:0 0 16px; font-size:15px; color:var(--ink-soft); line-height:1.5}
+  .result .score{
+    display:inline-block; padding:6px 16px; border-radius:999px;
+    background:#FFF3DF; color:#8A5A00; font-weight:700; font-size:14px;
+    margin-bottom:12px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <span class="badge">Тест</span>
+    <h1>Как доказать фальсификацию</h1>
+    <p class="sub">Прочитайте утверждение и ответьте: верно или нет. После ответа появится пояснение.</p>
+  </header>
+
+  <div class="progress-row">
+    <div class="progress"><i id="bar"></i></div>
+    <span class="progress-text" id="progressText">1 из 5</span>
+  </div>
+
+  <div id="game">
+    <div class="stage">
+      <div class="stage-label">Утверждение</div>
+      <div class="stage-text" id="stageText"></div>
+    </div>
+
+    <p class="question-line">Это верно?</p>
+    <div class="answers">
+      <button class="answer-btn" data-answer="yes">Да</button>
+      <button class="answer-btn" data-answer="no">Нет</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="next-wrap" id="nextWrap" hidden>
+      <button class="btn" id="nextBtn">Следующая →</button>
+    </div>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <div class="score" id="score"></div>
+    <h3 id="resultTitle">Готово!</h3>
+    <p id="resultText"></p>
+    <button class="btn" id="againBtn">Пройти еще раз</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const QUESTIONS = [
+    {
+      text: "Экспертиза — единственный надежный способ доказать фальсификацию доказательства.",
+      isTrue: false,
+      explain: "Все доказательства не имеют заранее установленной силы, а провести экспертизу возможно не всегда. Заявителю стоит предлагать и другие способы проверки."
+    },
+    {
+      text: "Заявитель должен сам предложить суду способы проверки фальсификации.",
+      isTrue: true,
+      explain: "Суды нередко используют совокупность разных проверочных мероприятий, но заявителю важно самому предложить способы проверки и обосновать их необходимость."
+    },
+    {
+      text: "Вопрос эксперту «А чья это была подпись?» — правильный, его стоит ставить в любом споре о подписи.",
+      isTrue: false,
+      explain: "Во многих компаниях за гендиректора подписывает секретарь. Вид экспертизы и вопросы зависят от спора и фактических обстоятельств дела, а вопрос «чья подпись» лучше не ставить."
+    },
+    {
+      text: "Нестандартное доказательство, например космоснимки, нужно обосновать перед судом: показать, что оно общепризнанное, общеупотребимое или эксклюзивное.",
+      isTrue: true,
+      explain: "Обоснование строится так: с учетом специфики спора это доказательство является общепризнанным, общеупотребимым либо эксклюзивным — только оно способно подтвердить нужный факт."
+    },
+    {
+      text: "Верховный суд относит доказанный прямой умысел к обязательным признакам фальсификации.",
+      isTrue: false,
+      explain: "Верховный суд доказанный прямой умысел среди признаков фальсификации не упоминает. Правовое значение имеют свойства самого доказательства, а не отношение лица к собственному деянию."
+    }
+  ];
+
+  const TOTAL = QUESTIONS.length;
+
+  const state = {
+    index: 0,
+    answered: false,
+    correctCount: 0
+  };
+
+  const stageText   = document.getElementById("stageText");
+  const feedback    = document.getElementById("feedback");
+  const nextWrap    = document.getElementById("nextWrap");
+  const nextBtn     = document.getElementById("nextBtn");
+  const answerBtns  = document.querySelectorAll(".answer-btn");
+  const bar         = document.getElementById("bar");
+  const progressText= document.getElementById("progressText");
+  const game        = document.getElementById("game");
+  const result      = document.getElementById("result");
+  const score       = document.getElementById("score");
+  const resultTitle = document.getElementById("resultTitle");
+  const resultText  = document.getElementById("resultText");
+  const againBtn    = document.getElementById("againBtn");
+
+  function render(){
+    const q = QUESTIONS[state.index];
+    stageText.textContent = q.text;
+
+    answerBtns.forEach(function(btn){
+      btn.disabled = false;
+      btn.classList.remove("correct", "wrong");
+    });
+
+    feedback.className = "feedback";
+    feedback.innerHTML = "";
+    nextWrap.hidden = true;
+
+    bar.style.width = (state.index / TOTAL * 100) + "%";
+    progressText.textContent = (state.index + 1) + " из " + TOTAL;
+
+    state.answered = false;
+  }
+
+  function answer(choice){
+    if (state.answered) return;
+    state.answered = true;
+
+    const q = QUESTIONS[state.index];
+    const isCorrect = (choice === "yes") === q.isTrue;
+
+    if (isCorrect) state.correctCount++;
+
+    answerBtns.forEach(function(btn){
+      btn.disabled = true;
+      const btnChoice = btn.dataset.answer;
+      const btnSaysTrue = btnChoice === "yes";
+      if (btnSaysTrue === q.isTrue){
+        btn.classList.add("correct");
+      } else if (btnChoice === choice){
+        btn.classList.add("wrong");
+      }
+    });
+
+    feedback.classList.add("show");
+    if (isCorrect){
+      feedback.classList.add("ok");
+      feedback.innerHTML = "<b>Верно!</b>" + q.explain;
+    } else {
+      feedback.classList.add("err");
+      feedback.innerHTML = "<b>Не совсем.</b>" + q.explain;
+    }
+
+    nextWrap.hidden = false;
+    const isLast = state.index === TOTAL - 1;
+    nextBtn.textContent = isLast ? "Показать результат →" : "Следующая →";
+  }
+
+  function next(){
+    if (state.index < TOTAL - 1){
+      state.index++;
+      render();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult(){
+    game.hidden = true;
+    result.hidden = false;
+
+    bar.style.width = "100%";
+    progressText.textContent = TOTAL + " из " + TOTAL;
+
+    score.textContent = state.correctCount + " из " + TOTAL + " верно";
+
+    let title, text;
+    if (state.correctCount === TOTAL){
+      title = "Идеально!";
+      text = "Вы уверенно ориентируетесь в способах доказывания фальсификации: не сводите все к экспертизе, предлагаете суду совокупность способов и правильно понимаете роль умысла.";
+    } else if (state.correctCount >= TOTAL - 1){
+      title = "Почти отлично";
+      text = "Одна ошибка — не страшно. Перечитайте пояснение к ней и пройдите тест еще раз.";
+    } else if (state.correctCount >= Math.ceil(TOTAL / 2)){
+      title = "Есть над чем поработать";
+      text = "Половина ответов верна. Повторите урок о способах доказывания фальсификации и пройдите тест снова.";
+    } else {
+      title = "Стоит повторить";
+      text = "Пока сложно. Вернитесь к уроку о том, как доказать факт фальсификации, и попробуйте еще раз.";
+    }
+
+    resultTitle.textContent = title;
+    resultText.textContent = text;
+  }
+
+  function reset(){
+    state.index = 0;
+    state.answered = false;
+    state.correctCount = 0;
+
+    result.hidden = true;
+    game.hidden = false;
+
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  answerBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      answer(btn.dataset.answer);
+    });
+  });
+
+  nextBtn.addEventListener("click", next);
+  againBtn.addEventListener("click", reset);
+
+  render();
+})();
+</script>
+</body>
+</html>
