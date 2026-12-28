@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Найди ошибки в заявлении</title>
+<style>
+  :root{
+    --bg1:#FFFBF3; --bg2:#FFF1D8; --bg3:#FFE6BE;
+    --card:#FFFFFF; --ink:#4A3B22; --ink-soft:#93795A;
+    --orange:#F08A24; --orange-deep:#D9700B;
+    --green:#3E8E41; --red:#C0392B;
+    --shadow:0 6px 18px rgba(217,151,11,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px 16px 80px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -10%, #FFFFFF 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(700px 400px at 95% 0%, #FFE7B8 0%, rgba(255,231,184,0) 65%),
+      linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-attachment:fixed; min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto}
+
+  .head{margin-bottom:18px}
+  .badge{
+    display:inline-block; padding:4px 12px; border-radius:999px;
+    background:var(--orange); color:#fff; font-size:12px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase;
+    box-shadow:0 3px 10px rgba(240,138,36,.35);
+  }
+  h1{font-size:clamp(22px,3.2vw,30px); margin:10px 0 6px; color:#7A4E05; line-height:1.15}
+
+  .task-banner{
+    margin:16px 0 18px;
+    padding:14px 18px;
+    border-radius:14px;
+    background:#FFF9EC;
+    border:1.5px solid #FFD58A;
+    color:#6B4B12;
+    font-size:15px;
+    line-height:1.5;
+    box-shadow:var(--shadow);
+  }
+  .task-banner b{color:#7A4E05}
+
+  .doc-sheet{
+    background:#FFFFFF;
+    border:1.5px solid #FFE0AE;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:36px 42px 40px;
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:15.5px;
+    line-height:1.55;
+    color:#332A18;
+    position:relative;
+  }
+  @media (max-width:640px){
+    .doc-sheet{padding:24px 20px 28px; font-size:14.5px}
+  }
+
+  .doc-header{text-align:right; margin-bottom:26px; line-height:1.45}
+  .doc-parties{margin-top:18px; text-align:left; margin-left:auto; width:fit-content; max-width:100%}
+  .doc-case{margin-top:14px; font-weight:600}
+
+  .doc-title{
+    text-align:center;
+    font-size:18px;
+    font-weight:700;
+    margin:32px 0 24px;
+    color:#2E2414;
+  }
+
+  .doc-body p{margin:0 0 14px; text-align:justify}
+  .doc-body .section-label{
+    text-align:center; font-weight:700; margin:22px 0 12px;
+    letter-spacing:.04em;
+  }
+  .doc-list{margin:0 0 16px; padding-left:24px}
+  .doc-list li{margin-bottom:8px}
+  .doc-signature{
+    margin-top:36px;
+    display:flex; justify-content:space-between; align-items:flex-end; gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .err{
+    color:inherit;
+    background:transparent;
+    border:none;
+    padding:0;
+    margin:0;
+    cursor:text;
+    user-select:none;
+    border-radius:4px;
+    transition:background .2s, box-shadow .2s, color .2s;
+  }
+
+  .err.found{
+    background:#FFE8D6;
+    box-shadow:0 0 0 2px rgba(240,138,36,.55);
+    cursor:pointer;
+  }
+  .err.found::after{
+    content:" ✓";
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:11px;
+    font-weight:700;
+    color:var(--green);
+    vertical-align:super;
+  }
+
+  #tooltip{
+    position:absolute;
+    z-index:1000;
+    max-width:390px;
+    min-width:260px;
+    background:#FFF9EC;
+    border:1.5px solid #F0C778;
+    border-left:5px solid var(--red);
+    border-radius:12px;
+    padding:12px 16px;
+    box-shadow:0 12px 30px rgba(120,80,10,.22);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    font-size:13.5px;
+    line-height:1.45;
+    color:#4A3B22;
+    display:none;
+    pointer-events:auto;
+  }
+  #tooltip.show{display:block}
+  #tooltip.neutral{border-left-color:var(--orange)}
+  #tooltip .tip-title{
+    font-weight:700;
+    color:#8A2B20;
+    font-size:13.5px;
+    margin-bottom:5px;
+    display:block;
+  }
+  #tooltip.neutral .tip-title{color:#8A5A00}
+  #tooltip .tip-text{display:block; color:#4A3B22}
+
+  .bottom-panel{
+    margin-top:20px;
+    padding:18px 20px;
+    border-radius:var(--radius);
+    background:#FFF9EC;
+    border:2px solid #FFD58A;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .bottom-top{
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  }
+  .found-counter{
+    font-size:16px; font-weight:700; color:#7A4E05;
+  }
+  .found-counter span{color:var(--orange-deep)}
+  .progress-bar{
+    height:12px; border-radius:999px; background:#FFE3B8; overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(180,120,20,.18);
+  }
+  .progress-bar > i{
+    display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,#FFC24D,var(--orange));
+    border-radius:999px;
+    transition:width .3s ease;
+  }
+  .btn{
+    appearance:none; border:none; cursor:pointer;
+    padding:10px 18px; border-radius:999px;
+    font-size:13.5px; font-weight:700;
+    background:transparent; color:#8A5A00;
+    border:1.5px solid #F0C778;
+    transition:background .15s, transform .15s;
+  }
+  .btn:hover{background:#FFF3DF; transform:translateY(-1px)}
+
+  .done-banner{
+    margin-top:16px;
+    padding:16px 20px;
+    border-radius:var(--radius);
+    background:#F2FAF2;
+    border:2px solid #BFE3C0;
+    color:#2C5E2E;
+    text-align:center;
+    font-size:15px;
+    line-height:1.5;
+    display:none;
+  }
+  .done-banner.show{display:block}
+  .done-banner b{font-size:17px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <span class="badge">Тренажер</span>
+    <h1>Найди ошибки в заявлении</h1>
+  </header>
+
+  <div class="task-banner">
+    <b>В этом заявлении спрятано 14 ошибок.</b><br>
+    Кликните на сомнительные фрагменты, чтобы проверить их. Ошибки не выделены заранее — ищите смысловые и процессуальные нарушения.
+  </div>
+
+  <article class="doc-sheet" id="doc">
+
+    <div class="doc-header">
+      <div>
+        <span class="err" data-id="1">В Арбитражный апелляционный суд</span><br>
+        Адрес: адрес
+      </div>
+
+      <div class="doc-parties">
+        <div><b>Истец:</b> наименование истца<br>
+        Адрес: адрес</div>
+
+        <div style="margin-top:8px"><b>Ответчик:</b> наименование ответчика<br>
+        Адрес: адрес</div>
+
+        <div class="doc-case">Дело: № [номер дела]<br>
+        Судья: ФИО</div>
+      </div>
+    </div>
+
+    <h2 class="doc-title">
+      <span class="err" data-id="2">Заявление об исключении доказательства</span>
+    </h2>
+
+    <div class="doc-body">
+      <p>
+        В судебном заседании Арбитражного суда [наименование суда], состоявшемся [дата],
+        истец представил <span class="err" data-id="3">расчет неустойки к договору поставки</span>.
+      </p>
+
+      <p>
+        <span class="err" data-id="10">Ранее в прениях я устно указывал на фальсификацию, но письменное заявление не подавал; полагаю, что устного заявления достаточно.</span>
+        <span class="err" data-id="4">Заявление в суде первой инстанции не подавалось, поскольку ошибка в расчете была замечена только сейчас, доказательства уважительных причин невозможности подачи ранее не прилагаю.</span>
+      </p>
+
+      <p>
+        В подтверждение факта фальсификации в качестве доказательства прилагаю:
+        <span class="err" data-id="5">внутреннее предчувствие</span> и личные сомнения в добросовестности представителя истца.
+        <span class="err" data-id="11">Иных способов проверки не предлагаю, поскольку экспертиза является единственным допустимым способом доказывания; прошу поставить перед экспертом вопрос: «Кем именно выполнена подпись — генеральным директором или секретарем?»</span>
+        <span class="err" data-id="12">Одновременно прошу обязать оппонента доказать, кто конкретно сфальсифицировал документ и действовал ли он с прямым умыслом.</span>
+      </p>
+
+      <p>
+        <span class="err" data-id="14">Согласие оппонента исключить документ фактически является его формальным признанием подлога и создает преюдицию для уголовного дела</span>,
+        <span class="err" data-id="13">а исключение доказательства прошу рассматривать как достаточное основание для пересмотра судебного акта по вновь открывшимся обстоятельствам</span>.
+      </p>
+
+      <p>
+        На основании вышеизложенного и в соответствии со ст. 161 Арбитражного процессуального кодекса Российской Федерации
+      </p>
+
+      <div class="section-label">ПРОШУ:</div>
+
+      <ol class="doc-list">
+        <li>Признать расчет неустойки сфальсифицированным и исключить его из числа доказательств по делу № [номер дела].</li>
+        <li><span class="err" data-id="15">В обязательном порядке вынести частное определение и направить копию в правоохранительные органы.</span></li>
+        <li><span class="err" data-id="6">Привлечь представителя истца к уголовной ответственности по ст. 303 УК РФ.</span></li>
+        <li><span class="err" data-id="7">Взыскать с истца государственную пошлину за подачу заявления о фальсификации в размере 3 000 руб.</span></li>
+      </ol>
+
+      <p>
+        <span class="err" data-id="8">Расписку о предупреждении об уголовной ответственности по ст. 306 УК РФ давать отказываюсь.</span>
+      </p>
+    </div>
+
+    <div class="doc-signature">
+      <div>
+        Генеральный директор<br>
+        наименование истца
+      </div>
+      <div>________________ / ФИО /</div>
+    </div>
+    <div style="margin-top:12px; text-align:left; font-size:14px; color:#6B5635;">
+      «[дата]»
+    </div>
+
+  </article>
+
+  <div class="bottom-panel">
+    <div class="bottom-top">
+      <div class="found-counter">Найдено ошибок: <span id="foundText">0 из 14</span></div>
+      <button class="btn" id="resetBtn">Сбросить</button>
+    </div>
+    <div class="progress-bar"><i id="bar"></i></div>
+  </div>
+
+  <div class="done-banner" id="doneBanner">
+    <b>Все 14 ошибок найдены!</b>
+  </div>
+
+</div>
+
+<div id="tooltip" role="tooltip">
+  <span class="tip-title" id="tipTitle"></span>
+  <span class="tip-text" id="tipText"></span>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const ERRORS = {
+    1: {
+      title: "Заявление подано в апелляционный суд",
+      text: "В апелляционный суд заявление о фальсификации подается только в исключительных случаях: если суд первой инстанции необоснованно не рассмотрел заявление, поданное в установленном порядке, либо если заявление не было подано ранее по уважительным причинам и к нему приложены подтверждающие доказательства. Основной маршрут — суд первой инстанции."
+    },
+    2: {
+      title: "Неверный заголовок",
+      text: "АПК не предусматривает отдельного заявления об исключении доказательства. Исключить доказательство можно только через заявление о фальсификации по ст. 161 АПК. Заголовок должен быть «Заявление о фальсификации доказательства»."
+    },
+    3: {
+      title: "Неверный расчет неустойки — это не фальсификация",
+      text: "Ошибочная сумма и неверная ставка — это порок содержания (недостоверность), а не порок формы. Такие доводы оцениваются по ч. 3 ст. 71 АПК в общем порядке, а заявление по ст. 161 АПК отклонят. Для фальсификации нужен порок формы: подделка подписи, печати, даты, допечатка, фабрикация документа."
+    },
+    4: {
+      title: "Нет обоснования уважительных причин",
+      text: "В апелляции нужно доказать, почему заявление не было подано в первой инстанции по объективным причинам, и приложить подтверждающие документы. Фраза о том, что ошибку заметили только сейчас, не признается уважительной причиной."
+    },
+    5: {
+      title: "Внутреннее предчувствие — не доказательство",
+      text: "Бремя доказывания фальсификации лежит на заявителе. Нужны объективные доказательства: подлинники, экспертиза, свидетели, метаданные, иные документы. Личные сомнения суд не примет."
+    },
+    6: {
+      title: "Суд не привлекает к уголовной ответственности",
+      text: "Арбитражный суд не вправе привлечь представителя к уголовной ответственности. Суд может исключить доказательство и направить частное определение в правоохранительные органы для решения вопроса о возбуждении уголовного дела."
+    },
+    7: {
+      title: "Госпошлина за заявление о фальсификации не предусмотрена",
+      text: "Подача заявления о фальсификации доказательств в порядке ст. 161 АПК не облагается государственной пошлиной. Требование о взыскании такой пошлины некорректно."
+    },
+    8: {
+      title: "Отказ от расписки",
+      text: "Суд обязан разъяснить уголовно-правовые последствия (ст. 306 УК для заявителя, ст. 303 УК для фальсификатора) и отобрать письменные расписки. При отказе дать расписку суд заявление не примет."
+    },
+    10: {
+      title: "Устное заявление",
+      text: "Заявление о фальсификации подается только в письменной форме. Устное указание в прениях без подачи письменного заявления — это непоследовательное процессуальное поведение и затягивание спора. Суд может не рассмотреть устное заявление и не отразить его в протоколе."
+    },
+    11: {
+      title: "Экспертиза не единственный способ и неудачный вопрос",
+      text: "Все доказательства не имеют заранее установленной силы, а провести экспертизу возможно не всегда. Нужно предлагать и другие способы: оригинал, свидетели, запросы, метаданные. Вопрос «кем выполнена подпись» нежелателен: во многих компаниях за гендиректора подписывает секретарь."
+    },
+    12: {
+      title: "Перекладывание бремени доказывания и умысла",
+      text: "Бремя доказывания фальсификации лежит на заявителе. Верховный суд не упоминает доказанный прямой умысел среди обязательных признаков фальсификации: значение имеют свойства самого доказательства. Обязать оппонента доказывать это нельзя."
+    },
+    13: {
+      title: "Исключение доказательства — не основание для пересмотра",
+      text: "Исключение доказательства по ст. 161 АПК — это еще не основание для пересмотра судебного акта по ст. 311 АПК. Для пересмотра нужен приговор суда по уголовному делу или иной подтверждающий акт, прямо предусмотренный законом, и срок три месяца. Частное определение приговор не заменяет."
+    },
+    14: {
+      title: "Согласие исключить документ — не признание и не преюдиция",
+      text: "Если оппонент согласился исключить документ, это не является формальным процессуальным признанием подлога и не создает преюдиции для уголовного дела. Для суда это серьезный сигнал не в пользу стороны, но не признание и не преюдиция."
+    },
+    15: {
+      title: "Частное определение — право, а не обязанность суда",
+      text: "При подтверждении фальсификации суд вправе, но не обязан выносить частное определение и направлять копию в правоохранительные органы. Сторона может заявить ходатайство и обратить внимание суда, но обязать суд вынести частное определение нельзя."
+    }
+  };
+
+  const TOTAL = Object.keys(ERRORS).length;
+  const found = new Set();
+
+  const tooltip    = document.getElementById("tooltip");
+  const tipTitle   = document.getElementById("tipTitle");
+  const tipText    = document.getElementById("tipText");
+  const foundText  = document.getElementById("foundText");
+  const bar        = document.getElementById("bar");
+  const doneBanner = document.getElementById("doneBanner");
+  const resetBtn   = document.getElementById("resetBtn");
+  const doc        = document.getElementById("doc");
+  const errEls     = Array.from(document.querySelectorAll(".err"));
+
+  function updateCounter(){
+    foundText.textContent = found.size + " из " + TOTAL;
+    bar.style.width = (found.size / TOTAL * 100) + "%";
+    if (found.size === TOTAL) doneBanner.classList.add("show");
+    else doneBanner.classList.remove("show");
+  }
+
+  function positionTooltipAt(x, y){
+    const tipRect = tooltip.getBoundingClientRect();
+    let left = x + 14;
+    let top = y + 14;
+
+    if (left + tipRect.width > window.innerWidth - 16){
+      left = window.innerWidth - tipRect.width - 16;
+    }
+    if (top + tipRect.height > window.innerHeight + window.scrollY){
+      top = y - tipRect.height - 14;
+    }
+
+    tooltip.style.left = Math.max(12, left) + "px";
+    tooltip.style.top = Math.max(12, top) + "px";
+  }
+
+  function showErrorTooltip(el){
+    const id = el.dataset.id;
+    const data = ERRORS[id];
+    if (!data) return;
+
+    if (!found.has(id)){
+      found.add(id);
+      el.classList.add("found");
+      updateCounter();
+    }
+
+    tooltip.classList.remove("neutral");
+    tipTitle.textContent = "Ошибка: " + data.title;
+    tipText.textContent = data.text;
+    tooltip.classList.add("show");
+
+    const rect = el.getBoundingClientRect();
+    const tipRect = tooltip.getBoundingClientRect();
+    let top = rect.bottom + window.scrollY + 10;
+    let left = rect.left + window.scrollX;
+
+    const maxLeft = window.innerWidth - tipRect.width - 16;
+    if (left > maxLeft) left = Math.max(16, maxLeft);
+
+    if (rect.bottom + tipRect.height + 10 > window.innerHeight &&
+        rect.top - tipRect.height - 10 > 0){
+      top = rect.top + window.scrollY - tipRect.height - 10;
+    }
+
+    tooltip.style.top = top + "px";
+    tooltip.style.left = left + "px";
+  }
+
+  function showNeutralTooltip(x, y){
+    tooltip.classList.add("neutral");
+    tipTitle.textContent = "Здесь ошибки нет";
+    tipText.textContent = "Попробуйте кликнуть на другой фрагмент текста.";
+    tooltip.classList.add("show");
+    positionTooltipAt(x, y);
+  }
+
+  function hideTooltip(){
+    tooltip.classList.remove("show");
+  }
+
+  errEls.forEach(function(el){
+    el.addEventListener("click", function(e){
+      e.stopPropagation();
+      showErrorTooltip(el);
+    });
+  });
+
+  doc.addEventListener("click", function(e){
+    if (e.target.closest(".err")) return;
+    showNeutralTooltip(e.clientX, e.clientY);
+  });
+
+  document.addEventListener("click", function(e){
+    if (!e.target.closest(".err") && !e.target.closest("#tooltip") && !e.target.closest(".doc-sheet") && !e.target.closest("#resetBtn")){
+      hideTooltip();
+    }
+  });
+
+  resetBtn.addEventListener("click", function(){
+    found.clear();
+    errEls.forEach(function(el){
+      el.classList.remove("found");
+    });
+    hideTooltip();
+    updateCounter();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  updateCounter();
+})();
+</script>
+</body>
+</html>
