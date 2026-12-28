@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр: фальсификация или недостоверность</title>
+<style>
+  :root{
+    --bg1:#FFFBF3; --bg2:#FFF1D8; --bg3:#FFE6BE;
+    --card:#FFFFFF; --ink:#4A3B22; --ink-soft:#93795A;
+    --orange:#F08A24; --orange-deep:#D9700B;
+    --green:#3E8E41; --red:#C0392B;
+    --shadow:0 6px 18px rgba(217,151,11,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:24px 16px 64px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 12% -10%, #FFFFFF 0%, rgba(255,255,255,0) 60%),
+      radial-gradient(700px 400px at 95% 0%, #FFE7B8 0%, rgba(255,231,184,0) 65%),
+      linear-gradient(165deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+    background-attachment:fixed; min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .head{margin-bottom:18px}
+  .badge{
+    display:inline-block; padding:4px 12px; border-radius:999px;
+    background:var(--orange); color:#fff; font-size:12px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase;
+    box-shadow:0 3px 10px rgba(240,138,36,.35);
+  }
+  h1{font-size:clamp(22px,3.2vw,32px); margin:10px 0 6px; color:#7A4E05; line-height:1.15}
+  .sub{margin:0; color:var(--ink-soft); font-size:15px; line-height:1.5}
+
+  .progress-row{display:flex; align-items:center; gap:12px; margin:18px 0 14px}
+  .progress{flex:1; height:12px; border-radius:999px; background:#FFE3B8; overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(180,120,20,.18)}
+  .progress > i{display:block; height:100%; width:0%;
+    background:linear-gradient(90deg,#FFC24D,var(--orange));
+    border-radius:999px; transition:width .35s ease}
+  .progress-text{font-size:13px; font-weight:700; color:#8A5A00; white-space:nowrap}
+
+  .zones{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media (max-width:760px){ .zones{grid-template-columns:1fr} }
+
+  .zone{
+    background:rgba(255,255,255,.62); border:2px dashed #F0C778;
+    border-radius:var(--radius); padding:14px;
+    transition:border-color .18s, background .18s, transform .18s;
+    display:flex; flex-direction:column; min-height:220px;
+  }
+  .zone[data-zone="fals"]{border-color:#F2B36B}
+  .zone[data-zone="nedo"]{border-color:#E8CB77}
+  .zone.over{background:#FFF7E4; border-color:var(--orange);
+    transform:translateY(-2px); box-shadow:0 10px 24px rgba(240,138,36,.18)}
+  .zone-head{display:flex; flex-direction:column; gap:2px; margin-bottom:10px}
+  .zone h2{margin:0; font-size:17px}
+  .zone[data-zone="fals"] h2{color:var(--orange-deep)}
+  .zone[data-zone="nedo"] h2{color:#A87A00}
+  .zone-tag{font-size:12px; color:var(--ink-soft)}
+  .drop{flex:1; display:flex; flex-direction:column; gap:8px; padding:8px;
+    border-radius:12px; background:rgba(255,255,255,.55)}
+  .hint{margin:auto; padding:14px 8px; text-align:center; font-size:13px; color:#C2A576}
+
+  .pool-label{font-size:13px; font-weight:700; color:#8A5A00;
+    margin:26px 0 10px; letter-spacing:.04em; text-transform:uppercase}
+  .pool{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:10px; min-height:60px; background:rgba(255,255,255,.45);
+    border-radius:var(--radius); padding:12px}
+  .pool-empty{margin:8px 0 0; font-size:13px; color:var(--ink-soft); text-align:center}
+
+  .card{
+    display:flex; align-items:flex-start; gap:10px;
+    background:var(--card); border:1.5px solid #FFE0AE; border-radius:12px;
+    padding:12px 14px; font-size:14.5px; line-height:1.4; cursor:grab;
+    box-shadow:var(--shadow); user-select:none;
+    transition:transform .15s, box-shadow .15s, border-color .15s, background .15s;
+  }
+  .card:hover{transform:translateY(-2px);
+    box-shadow:0 10px 22px rgba(217,151,11,.22); border-color:#FFC773}
+  .card:active{cursor:grabbing}
+  .card:focus-visible{outline:3px solid #FFC24D; outline-offset:2px}
+  .card.selected{border-color:var(--orange); background:#FFF3DF;
+    box-shadow:0 0 0 3px rgba(240,138,36,.22), var(--shadow)}
+  .card.dragging{opacity:.45}
+  .card.placed{cursor:default; border-color:#BFE3C0; background:#F5FBF5; box-shadow:none}
+  .card.placed:hover{transform:none; box-shadow:none}
+  .card .mark{flex:0 0 auto; width:18px; height:18px; border-radius:50%;
+    display:grid; place-items:center; font-size:12px; font-weight:700;
+    color:#fff; background:var(--green); margin-top:1px}
+  .card:not(.placed) .mark{display:none}
+
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)} 40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+  }
+  .card.shake{animation:shake .38s ease; border-color:#E8A8A0; background:#FFF6F4}
+
+  .feedback{margin-top:16px; padding:14px 16px; border-radius:12px;
+    font-size:14.5px; line-height:1.45; background:#FFF7E6;
+    border-left:5px solid var(--orange); color:#6B4B12; min-height:52px;
+    display:flex; align-items:center; transition:background .2s, border-color .2s}
+  .feedback.ok{background:#F2FAF2; border-left-color:var(--green); color:#2C5E2E}
+  .feedback.err{background:#FDF2F0; border-left-color:var(--red); color:#8A2B20}
+  .feedback b{font-weight:700}
+
+  .result{margin-top:16px; padding:20px; border-radius:var(--radius);
+    background:#FFF9EC; border:2px solid #FFD58A; box-shadow:var(--shadow);
+    text-align:center}
+  .result h3{margin:0 0 8px; font-size:20px; color:#7A4E05}
+  .result p{margin:0 0 16px; font-size:15px; color:var(--ink-soft)}
+
+  .btn{appearance:none; border:none; cursor:pointer; padding:12px 22px;
+    border-radius:999px; font-size:15px; font-weight:700;
+    background:linear-gradient(180deg,#FFB84D,var(--orange)); color:#fff;
+    box-shadow:0 6px 16px rgba(240,138,36,.35);
+    transition:transform .15s, box-shadow .15s}
+  .btn:hover{transform:translateY(-2px); box-shadow:0 10px 22px rgba(240,138,36,.42)}
+  .btn:active{transform:translateY(0)}
+  .btn.ghost{background:transparent; color:#8A5A00; border:1.5px solid #F0C778; box-shadow:none}
+  .btn.ghost:hover{background:#FFF3DF; box-shadow:none}
+
+  .toolbar{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:18px}
+
+  details.cheat{margin-top:20px; border-radius:12px; background:rgba(255,255,255,.6);
+    border:1.5px solid #FFE0AE; padding:12px 16px}
+  details.cheat summary{cursor:pointer; font-weight:700; color:#8A5A00;
+    font-size:14px; list-style:none}
+  details.cheat summary::-webkit-details-marker{display:none}
+  details.cheat summary::before{content:"▸ "; color:var(--orange)}
+  details.cheat[open] summary::before{content:"▾ "}
+  .cheat-body{margin-top:12px; font-size:14px; line-height:1.6; color:#5E4620}
+  .cheat-body table{width:100%; border-collapse:collapse; margin-top:8px; font-size:13.5px}
+  .cheat-body th,.cheat-body td{border:1px solid #FFE0AE; padding:8px 10px;
+    text-align:left; vertical-align:top}
+  .cheat-body th{background:#FFF3DF; color:#8A5A00}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <span class="badge">Тренажёр</span>
+    <h1>Фальсификация или недостоверность?</h1>
+    <p class="sub">
+      Перетащите карточку в нужную колонку. На телефоне или с клавиатуры:
+      нажмите на карточку, затем на колонку.
+    </p>
+  </header>
+
+  <div class="progress-row">
+    <div class="progress"><i id="bar"></i></div>
+    <span class="progress-text" id="progressText">0 из 9</span>
+  </div>
+
+  <div class="zones">
+    <section class="zone" data-zone="fals">
+      <div class="zone-head">
+        <h2>Фальсификация</h2>
+        <span class="zone-tag">порок формы · ст. 161 АПК РФ</span>
+      </div>
+      <div class="drop" id="drop-fals">
+        <p class="hint">Перетащите сюда карточки с дефектом формы</p>
+      </div>
+    </section>
+
+    <section class="zone" data-zone="nedo">
+      <div class="zone-head">
+        <h2>Недостоверность</h2>
+        <span class="zone-tag">порок содержания · ч. 3 ст. 71 АПК РФ</span>
+      </div>
+      <div class="drop" id="drop-nedo">
+        <p class="hint">Перетащите сюда карточки с дефектом содержания</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="pool-label">Карточки</p>
+  <div class="pool" id="pool"></div>
+  <p class="pool-empty" id="poolEmpty" hidden>Все карточки разобраны</p>
+
+  <div class="feedback" id="feedback">
+    Начните с любой карточки — тренажёр сразу объяснит, верно ли вы её определили.
+  </div>
+
+  <div class="toolbar">
+    <button class="btn ghost" id="resetBtn">Начать заново</button>
+  </div>
+
+  <div class="result" id="result" hidden>
+    <h3 id="resultTitle">Готово!</h3>
+    <p id="resultText"></p>
+    <button class="btn" id="againBtn">Пройти ещё раз</button>
+  </div>
+
+  <details class="cheat">
+    <summary>Шпаргалка: две формулы и таблица различий</summary>
+    <div class="cheat-body">
+      <p><b>Фальсификация:</b> «Документ имеет порок формы: подпись / печать / дата / лист / текст подделаны или изменены».</p>
+      <p><b>Недостоверность:</b> «Документ подлинный, но в нём написана неправда».</p>
+      <table>
+        <tr><th>Критерий</th><th>Фальсификация</th><th>Недостоверность</th></tr>
+        <tr><td>Что порочно</td><td>Дефект формы доказательства</td><td>Дефект содержания доказательства</td></tr>
+        <tr><td>Процессуальный режим</td><td>Ст. 161 АПК РФ — специальная проверка заявления</td><td>Ч. 3 ст. 71 АПК РФ — общая оценка доказательств</td></tr>
+        <tr><td>Что доказывает заявитель</td><td>Формальный дефект: подделка, исправление, несоответствие времени изготовления, нарушение процедуры получения</td><td>Что информация в документе не соответствует фактическим обстоятельствам</td></tr>
+        <tr><td>Последствия</td><td>Исключение доказательства; возможное частное определение; уголовно-правовые риски</td><td>Документ могут отклонить как недостоверный — без процедуры ст. 161 АПК</td></tr>
+      </table>
+    </div>
+  </details>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const CARDS = [
+    { id:1, type:"fals", text:"Подделка подписи в договоре",
+      ok:"Верно. Подпись подделана — это дефект формы. Режим ст. 161 АПК РФ.",
+      bad:"Нет. Подделка подписи — это порок формы, значит фальсификация, а не недостоверность." },
+    { id:2, type:"nedo", text:"Договор подлинный по форме, но сумма в нём не соответствует фактической",
+      ok:"Верно. Документ подлинный, а сведения не соответствуют фактам — недостоверность (ч. 3 ст. 71 АПК РФ).",
+      bad:"Нет. Порок в содержании: документ подлинный, но сумма неверна. Это недостоверность." },
+    { id:3, type:"fals", text:"Акт обследования составлен без самого обследования",
+      ok:"Верно. Обследования не было — грубое нарушение процедуры получения доказательства, порок формы.",
+      bad:"Нет. Акт составлен без обследования — это грубое нарушение процедуры, то есть порок формы. Фальсификация." },
+    { id:4, type:"fals", text:"Документ изготовлен значительно позже указанной в нём даты",
+      ok:"Верно. Изготовление документа «задним числом» — дефект формы.",
+      bad:"Нет. Несоответствие даты изготовления — порок формы. Это фальсификация." },
+    { id:5, type:"nedo", text:"В подлинном бланке указаны несуществующие услуги",
+      ok:"Верно. Бланк подлинный, а услуги вымышлены — порок содержания, недостоверность.",
+      bad:"Нет. Бланк подлинный, сведения вымышлены — это недостоверность, а не фальсификация." },
+    { id:6, type:"fals", text:"В документ допечатан дополнительный текст",
+      ok:"Верно. Допечатка текста — изменение формы документа.",
+      bad:"Нет. Допечатка — это изменение самого документа, порок формы. Фальсификация." },
+    { id:7, type:"fals", text:"Поддельная печать на документе",
+      ok:"Верно. Поддельная печать — дефект формы.",
+      bad:"Нет. Поддельная печать — это порок формы, значит фальсификация." },
+    { id:8, type:"nedo", text:"В документе ложные сведения о сделке, но бланк, подпись и печать подлинные",
+      ok:"Верно. Все реквизиты подлинные, ложь только в сведениях — недостоверность.",
+      bad:"Нет. Бланк, подпись и печать подлинные — порок только в содержании. Это недостоверность." },
+    { id:9, type:"nedo", text:"Документ подлинный, но в нём написана неправда",
+      ok:"Верно. Формула тренажёра: «Документ подлинный, но в нём написана неправда» — это недостоверность.",
+      bad:"Нет. Здесь нет порока формы: документ подлинный, ложь только в тексте. Это недостоверность." }
+  ];
+  const TOTAL = CARDS.length;
+
+  const state = { placed:{}, selected:null, mistakes:0, finished:false };
+
+  const pool         = document.getElementById("pool");
+  const poolEmpty    = document.getElementById("poolEmpty");
+  const feedback     = document.getElementById("feedback");
+  const bar          = document.getElementById("bar");
+  const progressText = document.getElementById("progressText");
+  const result       = document.getElementById("result");
+  const resultTitle  = document.getElementById("resultTitle");
+  const resultText   = document.getElementById("resultText");
+  const resetBtn     = document.getElementById("resetBtn");
+  const againBtn     = document.getElementById("againBtn");
+
+  function makeCard(card, isPlaced){
+    const el = document.createElement("div");
+    el.className = "card" + (isPlaced ? " placed" : "") +
+                   (state.selected === card.id && !isPlaced ? " selected" : "");
+    el.dataset.id = card.id;
+    el.draggable = !isPlaced;
+    el.tabIndex = 0;
+    el.setAttribute("role","button");
+    el.setAttribute("aria-label", card.text);
+
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    mark.textContent = "✓";
+
+    const txt = document.createElement("span");
+    txt.className = "txt";
+    txt.textContent = card.text;
+
+    el.appendChild(mark);
+    el.appendChild(txt);
+
+    if (!isPlaced){
+      el.addEventListener("dragstart", function(e){
+        state.selected = null;
+        el.classList.add("dragging");
+        e.dataTransfer.setData("text/plain", String(card.id));
+        e.dataTransfer.effectAllowed = "move";
+      });
+      el.addEventListener("dragend", function(){ el.classList.remove("dragging"); });
+      el.addEventListener("click", function(){
+        if (state.finished) return;
+        state.selected = (state.selected === card.id) ? null : card.id;
+        render();
+      });
+      el.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); el.click(); }
+      });
+    }
+    return el;
+  }
+
+  function render(){
+    pool.innerHTML = "";
+    const remaining = CARDS.filter(c => !state.placed[c.id]);
+    remaining.forEach(c => pool.appendChild(makeCard(c, false)));
+    poolEmpty.hidden = remaining.length > 0;
+
+    ["fals","nedo"].forEach(function(zoneName){
+      const drop = document.getElementById("drop-" + zoneName);
+      drop.querySelectorAll(".card").forEach(n => n.remove());
+      const hint = drop.querySelector(".hint");
+      const items = CARDS.filter(c => state.placed[c.id] === zoneName);
+      hint.hidden = items.length > 0;
+      items.forEach(c => drop.appendChild(makeCard(c, true)));
+    });
+
+    const done = Object.keys(state.placed).length;
+    bar.style.width = (done / TOTAL * 100) + "%";
+    progressText.textContent = done + " из " + TOTAL;
+  }
+
+  function setFeedback(html, kind){
+    feedback.className = "feedback" + (kind ? " " + kind : "");
+    feedback.innerHTML = html;
+  }
+
+  function place(id, zoneName){
+    if (state.finished) return;
+    const card = CARDS.find(c => c.id === id);
+    if (!card || state.placed[id]) return;
+
+    if (card.type === zoneName){
+      state.placed[id] = zoneName;
+      state.selected = null;
+      setFeedback("<span><b>Верно.</b> " + card.ok.replace(/^Верно[.,]\s*/,"") + "</span>", "ok");
+      render();
+      checkFinish();
+    } else {
+      state.mistakes++;
+      setFeedback("<span><b>Неверно.</b> " + card.bad.replace(/^Нет[.,]\s*/,"") + "</span>", "err");
+      render();
+      const el = pool.querySelector('.card[data-id="' + id + '"]');
+      if (el){ el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 400); }
+      state.selected = null;
+    }
+  }
+
+  function checkFinish(){
+    if (Object.keys(state.placed).length !== TOTAL) return;
+    state.finished = true;
+    let verdict;
+    if (state.mistakes === 0) verdict = "Идеально: ни одной ошибки. Вы уверенно различаете порок формы и порок содержания.";
+    else if (state.mistakes <= 2) verdict = "Хороший результат. Ошибок: " + state.mistakes + ". Перечитайте разбор — и в следующий раз будет ноль.";
+    else verdict = "Ошибок: " + state.mistakes + ". Вернитесь к шпаргалке и пройдите тренажёр ещё раз: главное — искать порок формы, а не спорить о фактах.";
+    resultTitle.textContent = "Все карточки разобраны";
+    resultText.textContent = verdict;
+    result.hidden = false;
+    result.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  function reset(){
+    state.placed = {}; state.selected = null; state.mistakes = 0; state.finished = false;
+    result.hidden = true;
+    setFeedback("Начните с любой карточки — тренажёр сразу объяснит, верно ли вы её определили.", "");
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  document.querySelectorAll(".zone").forEach(function(zone){
+    const zoneName = zone.dataset.zone;
+    zone.addEventListener("dragover", function(e){
+      e.preventDefault(); e.dataTransfer.dropEffect = "move"; zone.classList.add("over");
+    });
+    zone.addEventListener("dragleave", function(e){
+      if (!zone.contains(e.relatedTarget)) zone.classList.remove("over");
+    });
+    zone.addEventListener("drop", function(e){
+      e.preventDefault(); zone.classList.remove("over");
+      const id = Number(e.dataTransfer.getData("text/plain"));
+      if (id) place(id, zoneName);
+    });
+    zone.addEventListener("click", function(e){
+      if (e.target.closest(".card")) return;
+      if (state.selected != null) place(state.selected, zoneName);
+    });
+  });
+
+  resetBtn.addEventListener("click", reset);
+  againBtn.addEventListener("click", reset);
+
+  render();
+})();
+</script>
+</body>
+</html>
